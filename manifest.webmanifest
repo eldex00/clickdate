@@ -1,0 +1,17 @@
+{
+  "name": "ClickDate — Controle de Data Crítica",
+  "short_name": "ClickDate",
+  "description": "Controle de produtos com vencimento próximo.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5fa",
+  "theme_color": "#54278f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

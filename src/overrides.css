@@ -1,0 +1,48 @@
+.print-meta {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+}
+
+.catalog-toolbar input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e5e1e9;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 10px;
+}
+
+@media (max-width: 720px) {
+  .heading-actions .button {
+    padding: 9px 5px;
+    font-size: 9px;
+  }
+
+  .heading-actions .button span {
+    display: inline;
+  }
+
+  .catalog-toolbar {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .catalog-toolbar input {
+    flex-basis: 100%;
+  }
+
+  .catalog-form {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-form label:nth-child(2) {
+    grid-column: auto;
+  }
+}
