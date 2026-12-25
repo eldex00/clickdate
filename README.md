@@ -1,5 +1,7 @@
 # ClickDate — Controle de Data Crítica
 
+ClickDate — aplicativo de controle de datas críticas.
+
 Aplicativo web/PWA para registrar listas de produtos e acompanhar vencimentos. A versão atual funciona sem conta e guarda listas e catálogo EAN no armazenamento local do navegador.
 
 ## Executar no Replit
