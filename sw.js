@@ -1,5 +1,5 @@
-const CACHE = "clickdate-shell-v4";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./src/main.js", "./src/domain.js", "./src/styles.css", "./src/overrides.css"];
+const CACHE = "clickdate-shell-v5";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./src/main.js", "./src/domain.js", "./src/styles.css", "./src/overrides.css"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
   self.skipWaiting();
