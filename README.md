@@ -12,6 +12,10 @@ Aplicativo web/PWA para registrar listas de produtos e acompanhar vencimentos. A
 
 Não há dependências npm externas. Para rodar os testes: `npm test`.
 
+## Publicar no GitHub Pages
+
+O workflow em `.github/workflows/pages.yml` publica automaticamente o conteúdo estático quando há push na branch `main`. Ative **Settings → Pages → Build and deployment → Source: GitHub Actions** no repositório. Depois que o workflow terminar, o site estará em `https://eldex00.github.io/clickdate/`.
+
 ## Recursos disponíveis
 
 - Criar, editar, pesquisar, duplicar e excluir listas, com salvamento automático/local.

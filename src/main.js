@@ -539,7 +539,7 @@ async function installApp() {
 }
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch((error) => console.error("Falha ao registrar modo offline.", error)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch((error) => console.error("Falha ao registrar modo offline.", error)));
 }
 
 render();
