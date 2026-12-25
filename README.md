@@ -14,7 +14,7 @@ Não há dependências npm externas. Para rodar os testes: `npm test`.
 
 ## Publicar no GitHub Pages
 
-O workflow em `.github/workflows/pages.yml` publica automaticamente o conteúdo estático quando há push na branch `main`. Ative **Settings → Pages → Build and deployment → Source: GitHub Actions** no repositório. Depois que o workflow terminar, o site estará em `https://eldex00.github.io/clickdate/`.
+O workflow `.github/workflows/static.yml` publica automaticamente o conteúdo estático quando há push na branch `main`. O site publicado fica em [`https://eldex00.github.io/clickdate/`](https://eldex00.github.io/clickdate/).
 
 ## Recursos disponíveis
 
@@ -24,7 +24,7 @@ O workflow em `.github/workflows/pages.yml` publica automaticamente o conteúdo 
 - Faixas de vencimento, ordenação, domingos, indicadores e rebaixas.
 - Relatório para impressão/PDF e imagem PNG com cores de vencimento.
 - Manifest PWA e cache básico dos arquivos do aplicativo.
-- Instalação no Android pelo Chrome: abra a URL publicada e escolha **Instalar app** no menu do navegador (ou use o botão **Instalar** quando aparecer).
+- Instalação no Android pelo Chrome: abra [`https://eldex00.github.io/clickdate/`](https://eldex00.github.io/clickdate/) e escolha **Instalar app** no menu do navegador (ou use o botão **Instalar** quando aparecer).
 
 ## Limitações e decisões pendentes
 
