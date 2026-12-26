@@ -1,0 +1,9 @@
+{
+  "appId": "br.com.eldex.clickdate",
+  "appName": "ClickDate",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -26,6 +26,25 @@ O workflow `.github/workflows/static.yml` publica automaticamente o conteúdo es
 - Manifest PWA e cache básico dos arquivos do aplicativo.
 - Instalação no Android pelo Chrome: abra [`https://eldex00.github.io/clickdate/`](https://eldex00.github.io/clickdate/) e escolha **Instalar app** no menu do navegador (ou use o botão **Instalar** quando aparecer).
 
+## Gerar APK Android
+
+O projeto inclui um wrapper Capacitor em `android/`. Para gerar um APK de teste automaticamente:
+
+1. Faça push da branch `main` para o GitHub.
+2. Abra **Actions > Build Android APK**.
+3. Baixe o artefato `clickdate-debug-apk`, que contém `app-debug.apk`.
+
+Você também pode gerar localmente com JDK 21 e Android SDK:
+
+```bash
+npm install
+npm run build
+npm run android:sync
+npm run android:debug
+```
+
+O APK será criado em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
 ## Limitações e decisões pendentes
 
 - Os dados ficam somente no navegador/dispositivo atual; limpar dados do navegador pode apagá-los. Não existe conta, sincronização ou recuperação em nuvem.
