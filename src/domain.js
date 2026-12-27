@@ -109,7 +109,7 @@ export function saveProduct(list, product, editingId, createId = makeId) {
   if (editingId) {
     const index = list.products.findIndex((item) => item.id === editingId);
     if (index === -1) throw new Error(`Produto para edição não encontrado: ${editingId}`);
-    list.products[index] = { ...product, id: editingId };
+    list.products[index] = { ...list.products[index], ...product, id: editingId };
     return true;
   }
 
