@@ -436,6 +436,7 @@ async function startNativeScanner() {
       $("#camera-message").textContent = `Código reconhecido: ${ean}`;
     });
     scannerNativeActive = true;
+    document.documentElement.classList.add("barcode-scanner-active");
     document.body.classList.add("barcode-scanner-active");
     await BarcodeScanner.startScan({ formats: [BarcodeFormat.Ean13, BarcodeFormat.Ean8, BarcodeFormat.UpcA, BarcodeFormat.UpcE] });
   } catch (error) {
@@ -469,6 +470,7 @@ async function stopScanner() {
     }
     scannerNativeListener = null;
   }
+  document.documentElement.classList.remove("barcode-scanner-active");
   document.body.classList.remove("barcode-scanner-active");
   const video = $("#scanner-video");
   if (video) video.srcObject = null;
