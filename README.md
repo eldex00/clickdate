@@ -10,7 +10,7 @@ Aplicativo web/PWA para registrar listas de produtos e acompanhar vencimentos. A
 2. Execute `npm start` (ou clique em **Run**; o arquivo `.replit` já configura o comando).
 3. Abra a URL fornecida pelo Replit. Para instalar no Android, use o menu do navegador ou o botão **Instalar** quando aparecer.
 
-Não há dependências npm externas. Para rodar os testes: `npm test`.
+As dependências npm instalam o leitor nativo e empacotam o JavaScript para web e Android. Para rodar os testes: `npm test`.
 
 ## Publicar no GitHub Pages
 
@@ -20,7 +20,7 @@ O workflow `.github/workflows/static.yml` publica automaticamente o conteúdo es
 
 - Criar, editar, pesquisar, duplicar e excluir listas, com salvamento automático/local.
 - Cadastro individual e importação em lote com prévia editável e validação. Formato esperado: descrição, EAN, quantidade, preço, vencimento e rebaixa, separados por tabulação, `;` ou `,`.
-- Catálogo local por EAN, câmera quando `BarcodeDetector` estiver disponível, entrada manual e confirmação sonora.
+- Catálogo local por EAN, leitor nativo com solicitação de permissão da câmera no Android e leitura via `BarcodeDetector` na web; entrada manual e confirmação sonora.
 - Faixas de vencimento, ordenação, domingos, indicadores e rebaixas.
 - Relatório para impressão/PDF e imagem PNG com cores de vencimento.
 - Manifest PWA e cache básico dos arquivos do aplicativo.
@@ -48,7 +48,7 @@ O APK será criado em `android/app/build/outputs/apk/debug/app-debug.apk`.
 ## Limitações e decisões pendentes
 
 - Os dados ficam somente no navegador/dispositivo atual; limpar dados do navegador pode apagá-los. Não existe conta, sincronização ou recuperação em nuvem.
-- Leitura de código depende do suporte do navegador e de permissão de câmera em contexto seguro (HTTPS); digitação manual continua disponível.
+- Leitura web depende do suporte do navegador a `BarcodeDetector` e de permissão de câmera em contexto seguro (HTTPS); no APK, a permissão da câmera é solicitada ao abrir o leitor. Digitação manual continua disponível.
 - A margem é informativa. O aplicativo não calcula preço sugerido, pois a regra comercial ainda precisa ser definida.
 - Mercado Pago, planos, administração de equipes e APK não estão implementados nem ativos.
 - Compartilhamento nativo depende do navegador; quando indisponível, a imagem pode ser baixada. PDF usa a opção de impressão/salvar em PDF do navegador.

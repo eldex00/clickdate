@@ -2,6 +2,8 @@ import {
   blankList, daysUntil, expiryBand, loadData, makeId, parseBatch,
   parseBrazilianNumber, saveData, sortByExpiry, validateProduct
 } from "./domain.js";
+import { Capacitor } from "@capacitor/core";
+import { BarcodeFormat, BarcodeScanner } from "@capacitor-mlkit/barcode-scanning";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
@@ -21,6 +23,9 @@ let editingCatalogEan = null;
 let catalogSearchTerm = "";
 let scannerStream = null;
 let scannerTimer = null;
+let scannerStarting = false;
+let scannerNativeActive = false;
+let scannerNativeListener = null;
 let toastTimer = null;
 
 const currentList = () => data.lists.find((list) => list.id === activeId) ?? data.lists[0];
@@ -48,7 +53,7 @@ function render() {
   app.innerHTML = `
     <header class="topbar">
       <a class="brand" href="#" aria-label="ClickDate início">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="11" width="34" height="31" rx="6"/><path d="M7 19h34M16 6v10M32 6v10"/><path class="check" d="m16 29 6 6 12-12"/></svg></span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 12v24M15 12v24M21 12v24M28 12v24M33 12v24M38 12v24"/><path class="check" d="M8 41h32"/></svg></span>
         <span><strong>ClickDate</strong><small>Controle de Data Crítica</small></span>
       </a>
       <div class="top-actions"><span id="save-status" class="save-status">Salvo neste dispositivo</span><button class="icon-button" id="install-button" hidden title="Instalar ClickDate">⇩ <span>Instalar</span></button></div>
@@ -146,7 +151,7 @@ function renderProductForm() {
   return `<form id="product-form" class="product-entry" hidden>
     <div class="entry-heading"><div><strong>Novo produto</strong><small>Quantidade e vencimento são definidos para esta lista.</small></div><button type="button" class="close-entry" id="close-entry" aria-label="Fechar">×</button></div>
     <div class="entry-grid">
-      <label class="ean-field">Código EAN<div class="input-with-action"><input name="ean" inputmode="numeric" autocomplete="off" placeholder="Digite ou leia o código"><button type="button" class="scan-button" id="scan-button" title="Ler código com a câmera">▣</button></div><small class="catalog-hint" id="ean-hint">EAN pode ser informado manualmente.</small></label>
+      <label class="ean-field">Código EAN<div class="input-with-action"><input name="ean" inputmode="numeric" autocomplete="off" placeholder="Digite ou leia o código"><button type="button" class="scan-button" id="scan-button" title="Ler código com a câmera" aria-label="Ler código de barras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M18 5v14M21 5v14" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></div><small class="catalog-hint" id="ean-hint">EAN pode ser informado manualmente.</small></label>
       <label class="description-field">Descrição<input name="description" required placeholder="Nome do produto"></label>
       <label>Quantidade<input name="quantity" type="number" min="0.001" step="any" required placeholder="0"></label>
       <label>Preço unitário<input name="price" inputmode="decimal" required placeholder="0,00"></label>
@@ -361,6 +366,16 @@ function commitBatch() {
 }
 
 async function toggleScanner() {
+  if (Capacitor.isNativePlatform()) {
+    if (scannerNativeActive || scannerStarting) return;
+    scannerStarting = true;
+    try {
+      await startNativeScanner();
+    } finally {
+      scannerStarting = false;
+    }
+    return;
+  }
   if (scannerStream) { stopScanner(); return; }
   if (!navigator.mediaDevices?.getUserMedia || !("BarcodeDetector" in window)) {
     $("#camera-container").hidden = false;
@@ -400,11 +415,61 @@ async function toggleScanner() {
   }
 }
 
-function stopScanner() {
+async function startNativeScanner() {
+  try {
+    const { camera } = await BarcodeScanner.requestPermissions();
+    if (camera !== "granted") {
+      $("#camera-container").hidden = false;
+      $("#camera-message").textContent = "Permita o acesso à câmera para ler o código de barras ou digite o EAN manualmente.";
+      notify("Permissão da câmera não concedida.");
+      return;
+    }
+
+    scannerNativeListener = await BarcodeScanner.addListener("barcodesScanned", async ({ barcodes }) => {
+      const ean = barcodes.find((barcode) => barcode.rawValue)?.rawValue;
+      if (!ean) return;
+      $("#product-form [name=ean]").value = ean;
+      fillFromCatalog();
+      if (!data.catalog.some((item) => item.ean === ean)) playBeep();
+      await stopScanner();
+      $("#camera-container").hidden = false;
+      $("#camera-message").textContent = `Código reconhecido: ${ean}`;
+    });
+    scannerNativeActive = true;
+    document.body.classList.add("barcode-scanner-active");
+    await BarcodeScanner.startScan({ formats: [BarcodeFormat.Ean13, BarcodeFormat.Ean8, BarcodeFormat.UpcA, BarcodeFormat.UpcE] });
+  } catch (error) {
+    console.error("Não foi possível iniciar o leitor nativo.", error);
+    await stopScanner();
+    $("#camera-container").hidden = false;
+    $("#camera-message").textContent = "Não foi possível iniciar a câmera. Verifique a permissão ou digite o EAN manualmente.";
+    notify("Leitor indisponível. Digite o EAN manualmente.");
+  }
+}
+
+async function stopScanner() {
   clearInterval(scannerTimer);
   scannerTimer = null;
   if (scannerStream) scannerStream.getTracks().forEach((track) => track.stop());
   scannerStream = null;
+  if (scannerNativeActive) {
+    scannerNativeActive = false;
+    try {
+      await BarcodeScanner.stopScan();
+    } catch (error) {
+      console.error("Não foi possível encerrar a câmera nativa.", error);
+      notify("Não foi possível encerrar a câmera. Feche o leitor e tente novamente.");
+    }
+  }
+  if (scannerNativeListener) {
+    try {
+      await scannerNativeListener.remove();
+    } catch (error) {
+      console.error("Não foi possível encerrar a escuta do leitor.", error);
+    }
+    scannerNativeListener = null;
+  }
+  document.body.classList.remove("barcode-scanner-active");
   const video = $("#scanner-video");
   if (video) video.srcObject = null;
 }
