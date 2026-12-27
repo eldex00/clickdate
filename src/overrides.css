@@ -2,6 +2,22 @@
   display: none;
 }
 
+.scan-button svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  margin: auto;
+}
+
+body.barcode-scanner-active {
+  visibility: hidden;
+}
+
+html.barcode-scanner-active,
+body.barcode-scanner-active {
+  background: transparent !important;
+}
+
 @media (max-width: 720px) {
   html,
   body {
