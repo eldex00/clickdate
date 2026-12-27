@@ -1,6 +1,6 @@
 import {
   blankList, daysUntil, expiryBand, loadData, makeId, parseBatch,
-  parseBrazilianNumber, saveData, sortByExpiry, validateProduct
+  parseBrazilianNumber, saveData, saveProduct, sortByExpiry, validateProduct
 } from "./domain.js";
 import { Capacitor } from "@capacitor/core";
 import { BarcodeFormat, BarcodeScanner } from "@capacitor-mlkit/barcode-scanning";
@@ -278,8 +278,8 @@ function submitProduct(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const fields = Object.fromEntries(new FormData(form).entries());
+  const editingId = form.dataset.editing;
   const product = {
-    id: form.dataset.editing || makeId(),
     description: fields.description.trim(),
     ean: fields.ean.replace(/\D/g, ""),
     quantity: parseBrazilianNumber(fields.quantity),
@@ -290,13 +290,11 @@ function submitProduct(event) {
   const errors = validateProduct(product);
   if (errors.length) { notify(errors.join(" ")); return; }
   const list = currentList();
-  const index = list.products.findIndex((item) => item.id === product.id);
-  if (index >= 0) list.products[index] = product;
-  else list.products.push(product);
+  const updated = saveProduct(list, product, editingId);
   rememberInCatalog(product);
   list.updatedAt = new Date().toISOString();
   render();
-  notify(index >= 0 ? "Produto atualizado." : "Produto adicionado.");
+  notify(updated ? "Produto atualizado." : "Produto adicionado.");
 }
 
 function rememberInCatalog(product) {

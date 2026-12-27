@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { daysUntil, expiryBand, parseBatch, parseBrazilianNumber, sortByExpiry, validateProduct } from "../src/domain.js";
+import { daysUntil, expiryBand, parseBatch, parseBrazilianNumber, saveProduct, sortByExpiry, validateProduct } from "../src/domain.js";
 
 test("daysUntil calculates calendar days without timezone drift", () => {
   assert.equal(daysUntil("2026-12-25", "2026-12-25"), 0);
@@ -45,4 +45,29 @@ test("product validation accepts valid products and sorts by expiration", () => 
     { id: "soon", expiry: "2026-12-25" }
   ], "2026-12-20").map((item) => item.id), ["soon", "later"]);
   assert.ok(validateProduct({ ...product, price: "" }).some((error) => error.includes("preço")));
+});
+
+test("adding products never replaces an existing item when IDs collide", () => {
+  const list = { products: [] };
+  const ids = ["same-id", "same-id", "second-id"];
+  const createId = () => ids.shift();
+
+  assert.equal(saveProduct(list, { description: "Arroz" }, undefined, createId), false);
+  assert.equal(saveProduct(list, { description: "Feijão" }, undefined, createId), false);
+
+  assert.deepEqual(list.products, [
+    { id: "same-id", description: "Arroz" },
+    { id: "second-id", description: "Feijão" }
+  ]);
+});
+
+test("editing a product updates only the explicitly selected item", () => {
+  const list = { products: [{ id: "first", description: "Arroz" }, { id: "second", description: "Feijão" }] };
+
+  assert.equal(saveProduct(list, { description: "Arroz integral" }, "first"), true);
+
+  assert.deepEqual(list.products, [
+    { id: "first", description: "Arroz integral" },
+    { id: "second", description: "Feijão" }
+  ]);
 });

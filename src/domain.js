@@ -105,6 +105,20 @@ export function makeId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+export function saveProduct(list, product, editingId, createId = makeId) {
+  if (editingId) {
+    const index = list.products.findIndex((item) => item.id === editingId);
+    if (index === -1) throw new Error(`Produto para edição não encontrado: ${editingId}`);
+    list.products[index] = { ...product, id: editingId };
+    return true;
+  }
+
+  let id = createId();
+  while (list.products.some((item) => item.id === id)) id = createId();
+  list.products.push({ ...product, id });
+  return false;
+}
+
 export function blankList() {
   const now = new Date();
   return {
