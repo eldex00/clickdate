@@ -23,6 +23,7 @@ O workflow `.github/workflows/static.yml` publica automaticamente o conteúdo es
 - Catálogo local por EAN, leitor nativo com solicitação de permissão da câmera no Android e leitura via `BarcodeDetector` na web; entrada manual e confirmação sonora.
 - Faixas de vencimento, ordenação, domingos, indicadores e rebaixas.
 - Relatório para impressão/PDF e imagem PNG com cores de vencimento.
+- Ícone ClickDate com ilustração personalizada na web, na PWA e no aplicativo Android.
 - Manifest PWA e cache básico dos arquivos do aplicativo.
 - Instalação no Android pelo Chrome: abra [`https://eldex00.github.io/clickdate/`](https://eldex00.github.io/clickdate/) e escolha **Instalar app** no menu do navegador (ou use o botão **Instalar** quando aparecer).
 
